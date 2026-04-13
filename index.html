@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AgroSense Control</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: #0f172a;
+      color: white;
+    }
+
+    .card {
+      background: #1e293b;
+      margin: 20px;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0px 0px 10px black;
+    }
+
+    button {
+      padding: 15px;
+      margin: 10px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .on { background: #22c55e; color: white; }
+    .off { background: #ef4444; color: white; }
+    .auto { background: #3b82f6; color: white; }
+
+    h1 { margin-top: 20px; }
+    h2 { margin: 10px; }
+  </style>
+</head>
+
+<body>
+
+  <h1>🌱 AgroSense</h1>
+
+  <div class="card">
+    <h2>🌡️ Temperatura</h2>
+    <h1 id="temp">-- °C</h1>
+
+    <h2>💧 Humedad</h2>
+    <h1 id="hum">-- %</h1>
+  </div>
+
+  <div class="card">
+    <h2>🌀 Ventiladores</h2>
+    <button class="on" onclick="setVent('1')">ENCENDER</button>
+    <button class="off" onclick="setVent('0')">APAGAR</button>
+    <button class="auto" onclick="setVent('AUTO')">AUTO</button>
+  </div>
+
+  <div class="card">
+    <h2>🚿 Riego</h2>
+    <button class="on" onclick="regar()">REGAR (10s)</button>
+    <button class="auto" onclick="setValvula('AUTO')">AUTO</button>
+    <button class="off" onclick="setValvula('0')">APAGAR</button>
+  </div>
+
+<script>
+  // 🔥 CONFIGURACIÓN FIREBASE (pon la tuya)
+  const firebaseConfig = {
+    apiKey: "AIzaSyBk8h_Yu8c-AElsjUEiMvgz6F10-OH3ARM",
+    databaseURL: "https://agrosense-e6af1-default-rtdb.firebaseio.com/"
+  };
+
+  const app = firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  // 📡 Leer temperatura y humedad en tiempo real
+  db.ref("/temperatura").on("value", (snap) => {
+    document.getElementById("temp").innerText = snap.val() + " °C";
+  });
+
+  db.ref("/humedad").on("value", (snap) => {
+    document.getElementById("hum").innerText = snap.val() + " %";
+  });
+
+  // 🌀 Control ventiladores
+  function setVent(valor) {
+    db.ref("/ventilador").set(valor);
+  }
+
+  // 🚿 Control riego AUTO/OFF
+  function setValvula(valor) {
+    db.ref("/valvula").set(valor);
+  }
+
+  // 🚿 BOTÓN DE RIEGO TIPO PULSO
+  function regar() {
+    db.ref("/valvula").set("1");
+
+    // vuelve a AUTO después de 1 segundo
+    setTimeout(() => {
+      db.ref("/valvula").set("AUTO");
+    }, 1000);
+  }
+</script>
+
+</body>
+</html>
